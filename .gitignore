@@ -1,0 +1,22 @@
+# OS & Python caches
+.DS_Store
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Environment & credentials
+.env
+.env.*
+!.env.example
+*.log
+
+# Data & runtime artifacts
+data/
+outputs/predictions/
+outputs/daily/
+outputs/panel_final_v1.parquet

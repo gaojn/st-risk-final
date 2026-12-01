@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>A股 ST/*ST 前瞻风险预警系统 · 项目汇报简报 (20261201_st_risk_final_v1)</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --primary: #2563eb;
+  --emerald: #059669;
+  --amber: #d97706;
+  --red: #dc2626;
+  --purple: #7c3aed;
+  --teal: #0d9488;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+code {
+  font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  background: #f1f5f9;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand { font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.brand-dot { width: 9px; height: 9px; border-radius: 999px; background: var(--primary); }
+.nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav-links a {
+  text-decoration: none;
+  color: #334155;
+  font-size: 12.5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.nav-links a:hover { background: #eff6ff; color: var(--primary); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 24px 48px; }
+.hero {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+.kicker {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  background: #eff6ff;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.hero h1 { margin: 0 0 8px; font-size: 23px; }
+.hero p { margin: 0 0 12px; color: #334155; }
+.meta-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font-size: 12px;
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.kpi-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.kpi-val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+.kpi-sub { font-size: 12px; color: #475569; }
+.c-blue { color: var(--primary); }
+.c-green { color: var(--emerald); }
+.c-amber { color: var(--amber); }
+.callout {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  font-size: 13.5px;
+}
+.callout.warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  border-left-color: var(--amber);
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+.card h2 { margin: 0 0 6px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+.sec-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 800;
+}
+.sec-desc { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; }
+.svg-wrap {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+.svg-item { cursor: pointer; }
+.svg-tooltip {
+  position: fixed;
+  z-index: 99;
+  pointer-events: none;
+  display: none;
+  max-width: 360px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+.mini-card {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.mini-card h3 { margin: 0 0 8px; font-size: 14.5px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; text-align: left; vertical-align: top; }
+th { background: #f8fafc; color: #334155; font-weight: 700; border-bottom: 1px solid var(--line); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.strong { font-weight: 700; }
+tr.row-hi td { background: #ecfdf5; }
+.table-wrap { border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+.footer {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+@media print {
+  body { background: #ffffff; }
+  .topbar { display: none !important; }
+  .card, .hero, .kpi-card, .callout { break-inside: avoid; box-shadow: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div id="svg-tooltip" class="svg-tooltip"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-dot"></span><span>A股 ST/*ST 前瞻风险预警系统 · 项目汇报简报</span></div>
+    <nav class="nav-links">
+      <a href="#sec-arch">1. 项目框架</a>
+      <a href="#sec-data">2. 数据底座</a>
+      <a href="#sec-perf">3. 抓雷与回测效果</a>
+      <a href="#sec-next">4. 边界与落地建议</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="kicker">项目结项与投产汇报 · Executive Briefing</span>
+    <h1>A 股 ST / *ST / 退市 12 个月前瞻风控预警系统</h1>
+    <p>系统围绕“<strong>事前识别基本面恶化与合规雷区</strong>”，在不依赖未来信息与短线市场噪音的前提下，提前 <strong>1 年</strong> 为股票组合生成可解释、可落地的风控黑名单护栏。已完成研究收敛与独立生产工程落地。</p>
+    <div class="meta-chips">
+      <span class="chip">核心定位：<strong>组合尾部风控护栏（非进攻型 Alpha）</strong></span>
+      <span class="chip">生产版本：<code>20261201_st_risk_final_v1</code></span>
+      <span class="chip">数据依赖：12 核心 Wind 表 · 35 个特征 + 6 条规则</span>
+      <span class="chip">最新运行日：2026-12-01（5,229 只正常股）</span>
+    </div>
+  </section>
+
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">全市场 OOS 提前抓雷能力</div>
+      <div class="kpi-val c-blue">0.58%</div>
+      <div class="kpi-sub">Top-5% 捕获全市场未来12M戴帽 · 财务核心通道达 <strong>77.27%</strong>（Top-10% 91.30%）</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">微盘 868008 踩雷降幅</div>
+      <div class="kpi-val c-green">↓ 86.3%</div>
+      <div class="kpi-sub">12M ST 买入由 <strong>124 笔降至 17 笔</strong> · 退市 1&rarr;0 次 · 跌停顺延 ↓60.3%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">微盘实盘剔除年化超额</div>
+      <div class="kpi-val c-green">+2.22%</div>
+      <div class="kpi-sub">年化收益 15.00%&rarr;17.23% · Sharpe 0.385&rarr;0.456（随机对照 p=0.001）</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">最新生产日运行状态 (2026-12-01)</div>
+      <div class="kpi-val c-amber">338 / 23</div>
+      <div class="kpi-sub">主黑名单 338 只 · R6分红警示 23 只 · 漂移监控 60.7% 绿灯 · NaN=0</div>
+    </div>
+  </section>
+
+  <div class="callout">
+    <strong>向领导报告的 3 句话总结：</strong>
+    <strong>① 怎么收敛的：</strong>从百余个实验特征与全量表收敛为“12 核心表 + 35 高纯度特征 + 双模型融合 + 6 条硬规则”，线上/离线完全一致且已独立工程化；
+    <strong>② 效果是否真实：</strong>在严格 366 天防泄漏验证和 T+1 真实微盘回测中，剔除黑名单将 12M 踩雷率压降 86.3%、年化提升 +2.22%，显著优于等市值删小盘或随机剔除；
+    <strong>③ 实盘怎么用：</strong>Barra 归因证明它赚的是“避开高波劣质尾巴（<code>ResidualVolatility +2.39%/年</code>）”的风控钱，建议直接作为各权益策略的<strong>交易前黑名单防雷护栏</strong>。
+  </div>
+
+  <!-- 1. Architecture -->
+  <section id="sec-arch" class="card">
+    <h2><span class="sec-num">1</span>整体项目框架（怎么做）</h2>
+    <p class="sec-desc">系统采用清晰可维护的四层流水线架构：从底层 Point-in-Time 防泄漏，到“统计打分 + 监管红线规则”双引擎驱动，再到每天盘前自动生成黑名单与漂移告警。</p>
+    <div class="svg-wrap"><svg viewBox="0 0 860 255" width="100%" role="img" aria-label="系统四层架构流程图">
+<text x="20" y="24" font-size="13.5" font-weight="700" fill="#0f172a">图 1 · 端到端风控系统四层技术框架（从原始公告数据到组合禁买清单）</text>
+<defs><marker id="arrHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#64748b"/></marker></defs>
+<g class="svg-item" data-tip="L1 数据与防泄漏层：严守 Point-in-Time 公告日可见性，彻底消除未来函数与除权日误剔"><title>L1 数据与防泄漏层：严守 Point-in-Time 公告日可见性，彻底消除未来函数与除权日误剔</title><rect x="20" y="46" width="184" height="188" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/><rect x="20" y="46" width="184" height="46" rx="10" fill="#2563eb"/><rect x="20" y="82" width="184" height="10" fill="#2563eb"/><text x="32" y="66" font-size="12.5" font-weight="700" fill="#ffffff">L1 · 数据与防前视底座</text><text x="32" y="84" font-size="10.5" fill="#e2e8f0">12 核心 Wind 表 + 3 基础 + 3 可选</text>
+<text x="31" y="120" font-size="11" fill="#1e293b">• max(ANN_DT, ACTUAL) &lt;= T</text>
+<text x="31" y="147" font-size="11" fill="#1e293b">• ST 事件取 min(公告日, 实施日)</text>
+<text x="31" y="174" font-size="11" fill="#1e293b">• 保留停牌/XD/XR (!= 停牌)</text>
+<text x="31" y="201" font-size="11" fill="#1e293b">• 全自动 ClickHouse 增量同步</text>
+</g>
+<line x1="207" y1="140.0" x2="229" y2="140.0" stroke="#64748b" stroke-width="2" marker-end="url(#arrHead)"/>
+<g class="svg-item" data-tip="L2 双引擎层：35 个纯化基本面/监管特征 + 6 条确定性规则，硬退市与分红警示严格分轨"><title>L2 双引擎层：35 个纯化基本面/监管特征 + 6 条确定性规则，硬退市与分红警示严格分轨</title><rect x="232" y="46" width="184" height="188" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/><rect x="232" y="46" width="184" height="46" rx="10" fill="#0d9488"/><rect x="232" y="82" width="184" height="10" fill="#0d9488"/><text x="244" y="66" font-size="12.5" font-weight="700" fill="#ffffff">L2 · 特征与规则双引擎</text><text x="244" y="84" font-size="10.5" fill="#e2e8f0">35 精选特征 + R1~R6 红线</text>
+<text x="243" y="120" font-size="11" fill="#1e293b">• 剔除 64 个高噪/冗余特征</text>
+<text x="243" y="147" font-size="11" fill="#1e293b">• 财务红线/现金/预告/违规/治理</text>
+<text x="243" y="174" font-size="11" fill="#1e293b">• R1/R2/R4 硬退市一票拉黑</text>
+<text x="243" y="201" font-size="11" fill="#1e293b">• R6 分红警示独立隔离输出</text>
+</g>
+<line x1="419" y1="140.0" x2="441" y2="140.0" stroke="#64748b" stroke-width="2" marker-end="url(#arrHead)"/>
+<g class="svg-item" data-tip="L3 预测校准层：严格 &gt;H 天持有期的 Embargo 隔离，输出真实违约概率排序"><title>L3 预测校准层：严格 &gt;H 天持有期的 Embargo 隔离，输出真实违约概率排序</title><rect x="444" y="46" width="184" height="188" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><rect x="444" y="46" width="184" height="46" rx="10" fill="#7c3aed"/><rect x="444" y="82" width="184" height="10" fill="#7c3aed"/><text x="456" y="66" font-size="12.5" font-weight="700" fill="#ffffff">L3 · 双模型融合与校准</text><text x="456" y="84" font-size="10.5" fill="#e2e8f0">0.75×LGBM + 0.25×LogReg</text>
+<text x="455" y="120" font-size="11" fill="#1e293b">• 兼顾非线性红线与线性外推稳健</text>
+<text x="455" y="147" font-size="11" fill="#1e293b">• 12m/6m/3m 严格对应 Embargo</text>
+<text x="455" y="174" font-size="11" fill="#1e293b">• 3-block 内层 Platt 概率校准</text>
+<text x="455" y="201" font-size="11" fill="#1e293b">• 线上/离线全列 max|Δ| = 0.0</text>
+</g>
+<line x1="631" y1="140.0" x2="653" y2="140.0" stroke="#64748b" stroke-width="2" marker-end="url(#arrHead)"/>
+<g class="svg-item" data-tip="L4 实盘监控层：秒级生成当日黑名单与变动清单，配合漂移温度计保障实盘稳定性"><title>L4 实盘监控层：秒级生成当日黑名单与变动清单，配合漂移温度计保障实盘稳定性</title><rect x="656" y="46" width="184" height="188" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/><rect x="656" y="46" width="184" height="46" rx="10" fill="#059669"/><rect x="656" y="82" width="184" height="10" fill="#059669"/><text x="668" y="66" font-size="12.5" font-weight="700" fill="#ffffff">L4 · 实盘风控与运维</text><text x="668" y="84" font-size="10.5" fill="#e2e8f0">黑名单过滤 + 每日监控闭环</text>
+<text x="667" y="120" font-size="11" fill="#1e293b">• 主黑名单: Top5% | R1 | R2 | R4</text>
+<text x="667" y="147" font-size="11" fill="#1e293b">• 逐股输出 Top-3 中文风险归因</text>
+<text x="667" y="174" font-size="11" fill="#1e293b">• 每日变动 Diff + 漂移温度计</text>
+<text x="667" y="201" font-size="11" fill="#1e293b">• 每年 5 月年报季后例行重训</text>
+</g>
+</svg></div>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h3>为什么用“统计模型 + 确定性规则”双轮驱动？</h3>
+        <ul style="margin: 0; padding-left: 18px; color: #334155;">
+          <li><strong>ML 统计打分（35 特征融合）</strong>：提前 6–12 个月捕捉盈利恶化、现金流烧穿、大股东高质押、机构覆盖撤离等连续渐进风险；</li>
+          <li><strong>硬规则瞬时拦截（R1/R2/R4）</strong>：一旦公司昨晚公告业绩预告亏损+营收低于红线、净资产转负或遭证监会立案调查，次日无需等模型积累直接拉黑。</li>
+        </ul>
+      </div>
+      <div class="mini-card">
+        <h3>为什么刻意拒绝未来函数与短线噪音？</h3>
+        <ul style="margin: 0; padding-left: 18px; color: #334155;">
+          <li><strong>366 天严格 Embargo</strong>：训练期与测试期留出超过 1 年整期隔离带，杜绝 12 个月前瞻标签跨界偷看答案；</li>
+          <li><strong>保留停牌与除权日</strong>：全市场过滤严格使用 <code>trade_status != "停牌"</code>，消除除权除息日误剔造成的无谓换手与口径失真。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Data -->
+  <section id="sec-data" class="card">
+    <h2><span class="sec-num">2</span>数据底座全景（用了哪些数据）</h2>
+    <p class="sec-desc">全部取自公司 <code>wind_db</code> 数仓并支持秒级增量更新。精简掉了 64 个易产生高波风格暴露的短线量价指标后，核心业务表由全量表收敛至 <strong>12 张核心表</strong>。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>业务维度</th>
+            <th class="num">核心表数量</th>
+            <th>涉及 Wind 核心表（及可见日规则）</th>
+            <th>刻画的核心风险逻辑</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. 财务四表</strong></td>
+            <td class="num">4 张</td>
+            <td><code>ASHAREINCOME</code> / <code>ASHAREBALANCESHEET</code> / <code>ASHARECASHFLOW</code> / <code>ASHAREFINANCIALINDICATOR</code>（按 <code>max(公告日, 实际公告日)</code>）</td>
+            <td>扣非前后三利润孰低、营收板块红线距离、净资产烧穿年数、现金短债覆盖、“存贷双高”</td>
+          </tr>
+          <tr>
+            <td><strong>2. 预告与年报预约</strong></td>
+            <td class="num">2 张</td>
+            <td><code>ASHAREPROFITNOTICE</code> / <code>ASHAREISSUINGDATEPREDICT</code></td>
+            <td>比正式年报早 1–3 个月捕获业绩亏损+低营收红线、年报是否压哨在 4 月底及延期次数</td>
+          </tr>
+          <tr>
+            <td><strong>3. 监管违规与立案</strong></td>
+            <td class="num">1 张</td>
+            <td><code>ASHAREILLEGALITY</code>（按公告日 <code>ANN_DT</code>）</td>
+            <td>证监会立案调查在途（带 60 天结案冷静期）、重大财务造假、重处分及审计/年报问询</td>
+          </tr>
+          <tr>
+            <td><strong>4. 治理与机构预期</strong></td>
+            <td class="num">3 张</td>
+            <td><code>ASHAREPLEDGEPROPORTION</code> / <code>ASHAREINSIDEHOLDER</code> / <code>ASHARECONSENSUSDATA</code></td>
+            <td>控股股东股权质押风险、第一大股东持股、近 90 天卖方研究覆盖缺位</td>
+          </tr>
+          <tr>
+            <td><strong>5. 行情与市值红线</strong></td>
+            <td class="num">2 张</td>
+            <td><code>ASHAREEODPRICES</code> / <code>ASHAREEODDERIVATIVEINDICATOR</code></td>
+            <td>1 元面值退市距离、主板 5 亿 / 双创北 3 亿市值红线距离、120 日相对市场弱势</td>
+          </tr>
+          <tr>
+            <td><strong>6. 基础池与分红独立规则</strong></td>
+            <td class="num">3 + 3 张</td>
+            <td><code>ASHAREST</code> / <code>ASHAREDESCRIPTION</code> / <code>VIEW_CITICS_INDUSTRY</code>；快报/分红/回购（可选）</td>
+            <td>精准识别正常交易股与摘帽史；业绩快报提前预警；单独生成不混入主黑名单的 R6 分红警示</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. Results -->
+  <section id="sec-perf" class="card">
+    <h2><span class="sec-num">3</span>核心实证效果（结果如何）</h2>
+    <p class="sec-desc">同时通过<strong>跨年度样本外排序检验</strong>（Fold1+2：2024–2025，122,029 样本；Fold3：2026 H1，ROC-AUC 0.9297）与<strong>微盘 <code>868008.WI</code> 真实交易回测</strong>（2024-01 ~ 2026-07，T+1 VWAP 成交，含跌停顺延与退市计提）。</p>
+    <div class="grid-2" style="margin-bottom: 16px;">
+      <div class="svg-wrap" style="margin-bottom: 0;"><svg viewBox="0 0 860 290" width="100%" role="img" aria-label="OOS分赛道抓雷召回率对比图">
+<text x="58" y="22" font-size="13.5" font-weight="700" fill="#0f172a">图 2 · Fold1+2 (2024–2025) 分赛道 ST 提前捕获率对比（%）</text>
+<rect x="58" y="31" width="10" height="10" rx="2" fill="#2563eb"/><text x="73" y="40" font-size="11" fill="#475569">全市场最危险 Top-5% 捕获率</text><rect x="253" y="31" width="10" height="10" rx="2" fill="#0d9488"/><text x="268" y="40" font-size="11" fill="#475569">高危警示区 Top-10% 捕获率</text>
+<line x1="58" y1="244.0" x2="830" y2="244.0" stroke="#64748b" stroke-width="1.4"/>
+<text x="50" y="248.0" text-anchor="end" font-size="11" fill="#64748b">0%</text>
+<line x1="58" y1="195.0" x2="830" y2="195.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="50" y="199.0" text-anchor="end" font-size="11" fill="#64748b">25%</text>
+<line x1="58" y1="146.0" x2="830" y2="146.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="50" y="150.0" text-anchor="end" font-size="11" fill="#64748b">50%</text>
+<line x1="58" y1="97.0" x2="830" y2="97.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="50" y="101.0" text-anchor="end" font-size="11" fill="#64748b">75%</text>
+<line x1="58" y1="48.0" x2="830" y2="48.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="50" y="52.0" text-anchor="end" font-size="11" fill="#64748b">100%</text>
+<g class="svg-item" data-tip="全部 OOS 样本 (样本=2,967) | Top-5% 捕获=58.11% | Top-10% 捕获=76.44%"><title>全部 OOS 样本 (样本=2,967) | Top-5% 捕获=58.11% | Top-10% 捕获=76.44%</title><rect x="102.2" y="130.1" width="30.0" height="113.9" rx="3" fill="#2563eb"/><text x="117.2" y="125.1" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">58.1%</text><rect x="138.2" y="94.2" width="30.0" height="149.8" rx="3" fill="#0d9488"/><text x="153.2" y="89.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">76.4%</text><text x="135.2" y="261" text-anchor="middle" font-size="11" fill="#1e293b">全部 OOS 样本</text><text x="135.2" y="276" text-anchor="middle" font-size="10" fill="#64748b">阳性 2,967 样本</text></g>
+<g class="svg-item" data-tip="财务红线核心通道 (样本=1,540) | Top-5% 捕获=77.27% | Top-10% 捕获=91.30%"><title>财务红线核心通道 (样本=1,540) | Top-5% 捕获=77.27% | Top-10% 捕获=91.30%</title><rect x="256.6" y="92.5" width="30.0" height="151.5" rx="3" fill="#2563eb"/><text x="271.6" y="87.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">77.3%</text><rect x="292.6" y="65.1" width="30.0" height="178.9" rx="3" fill="#0d9488"/><text x="307.6" y="60.1" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">91.3%</text><text x="289.6" y="261" text-anchor="middle" font-size="11" fill="#1e293b">财务红线核心通道</text><text x="289.6" y="276" text-anchor="middle" font-size="10" fill="#64748b">阳性 1,540 样本</text></g>
+<g class="svg-item" data-tip="年报季戴帽 (4-5月) (样本=2,171) | Top-5% 捕获=63.75% | Top-10% 捕获=79.41%"><title>年报季戴帽 (4-5月) (样本=2,171) | Top-5% 捕获=63.75% | Top-10% 捕获=79.41%</title><rect x="411.0" y="119.1" width="30.0" height="124.9" rx="3" fill="#2563eb"/><text x="426.0" y="114.1" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">63.7%</text><rect x="447.0" y="88.4" width="30.0" height="155.6" rx="3" fill="#0d9488"/><text x="462.0" y="83.4" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">79.4%</text><text x="444.0" y="261" text-anchor="middle" font-size="11" fill="#1e293b">年报季戴帽 (4-5月)</text><text x="444.0" y="276" text-anchor="middle" font-size="10" fill="#64748b">阳性 2,171 样本</text></g>
+<g class="svg-item" data-tip="财务与审计大类 (样本=2,174) | Top-5% 捕获=63.66% | Top-10% 捕获=80.45%"><title>财务与审计大类 (样本=2,174) | Top-5% 捕获=63.66% | Top-10% 捕获=80.45%</title><rect x="565.4" y="119.2" width="30.0" height="124.8" rx="3" fill="#2563eb"/><text x="580.4" y="114.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">63.7%</text><rect x="601.4" y="86.3" width="30.0" height="157.7" rx="3" fill="#0d9488"/><text x="616.4" y="81.3" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">80.5%</text><text x="598.4" y="261" text-anchor="middle" font-size="11" fill="#1e293b">财务与审计大类</text><text x="598.4" y="276" text-anchor="middle" font-size="10" fill="#64748b">阳性 2,174 样本</text></g>
+<g class="svg-item" data-tip="造假/合规类(辅以R4) (样本=1,470) | Top-5% 捕获=43.95% | Top-10% 捕获=64.69%"><title>造假/合规类(辅以R4) (样本=1,470) | Top-5% 捕获=43.95% | Top-10% 捕获=64.69%</title><rect x="719.8" y="157.9" width="30.0" height="86.1" rx="3" fill="#2563eb"/><text x="734.8" y="152.9" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">43.9%</text><rect x="755.8" y="117.2" width="30.0" height="126.8" rx="3" fill="#0d9488"/><text x="770.8" y="112.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">64.7%</text><text x="752.8" y="261" text-anchor="middle" font-size="11" fill="#1e293b">造假/合规类(辅以R4)</text><text x="752.8" y="276" text-anchor="middle" font-size="10" fill="#64748b">阳性 1,470 样本</text></g>
+</svg></div>
+      <div class="svg-wrap" style="margin-bottom: 0;"><svg viewBox="0 0 860 290" width="100%" role="img" aria-label="868008微盘踩雷拦截与年化超额对比图">
+<text x="58" y="22" font-size="13.5" font-weight="700" fill="#0f172a">图 3 · 微盘 868008.WI 真实回测：12M ST 踩雷笔数（↓越少越好）vs 年化超额</text>
+<text x="58" y="39" font-size="11" fill="#475569">柱高 = 买入后 12 个月内戴帽踩雷笔数（主黑名单由 124 笔降至 17 笔，降幅 86.3%）</text>
+<line x1="58" y1="242.0" x2="804" y2="242.0" stroke="#64748b" stroke-width="1.4"/>
+<text x="50" y="246.0" text-anchor="end" font-size="11" fill="#64748b">0笔</text>
+<line x1="58" y1="196.1" x2="804" y2="196.1" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="50" y="200.1" text-anchor="end" font-size="11" fill="#64748b">50笔</text>
+<line x1="58" y1="150.1" x2="804" y2="150.1" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="50" y="154.1" text-anchor="end" font-size="11" fill="#64748b">100笔</text>
+<line x1="58" y1="104.2" x2="804" y2="104.2" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="50" y="108.2" text-anchor="end" font-size="11" fill="#64748b">150笔</text>
+<line x1="58" y1="58.2" x2="804" y2="58.2" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="50" y="62.2" text-anchor="end" font-size="11" fill="#64748b">200笔</text>
+<g class="svg-item" data-tip="基准 400 只微盘 | 12M踩雷=124笔 | 年化超额=+0.00% | Sharpe=0.385 | 跌停顺延=287天"><title>基准 400 只微盘 | 12M踩雷=124笔 | 年化超额=+0.00% | Sharpe=0.385 | 跌停顺延=287天</title><rect x="123.2" y="128.1" width="56.0" height="113.9" rx="3" fill="#64748b" opacity="0.9"/><text x="151.2" y="122.1" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">124 笔 (超额 +0.00%)</text><text x="151.2" y="259" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">基准 400 只微盘</text><text x="151.2" y="274" text-anchor="middle" font-size="10" fill="#64748b">Sharpe 0.385 · 跌停顺延 287天</text></g>
+<g class="svg-item" data-tip="等数量删最小市值 | 12M踩雷=182笔 | 年化超额=+0.03% | Sharpe=0.387 | 跌停顺延=357天"><title>等数量删最小市值 | 12M踩雷=182笔 | 年化超额=+0.03% | Sharpe=0.387 | 跌停顺延=357天</title><rect x="309.8" y="74.8" width="56.0" height="167.2" rx="3" fill="#94a3b8" opacity="0.9"/><text x="337.8" y="68.8" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">182 笔 (超额 +0.03%)</text><text x="337.8" y="259" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">等数量删最小市值</text><text x="337.8" y="274" text-anchor="middle" font-size="10" fill="#64748b">Sharpe 0.387 · 跌停顺延 357天</text></g>
+<g class="svg-item" data-tip="Final Top5% (补足400) | 12M踩雷=44笔 | 年化超额=+1.86% | Sharpe=0.445 | 跌停顺延=183天"><title>Final Top5% (补足400) | 12M踩雷=44笔 | 年化超额=+1.86% | Sharpe=0.445 | 跌停顺延=183天</title><rect x="496.2" y="201.6" width="56.0" height="40.4" rx="3" fill="#2563eb" opacity="0.9"/><text x="524.2" y="195.6" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">44 笔 (超额 +1.86%)</text><text x="524.2" y="259" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Final Top5% (补足400)</text><text x="524.2" y="274" text-anchor="middle" font-size="10" fill="#64748b">Sharpe 0.445 · 跌停顺延 183天</text></g>
+<g class="svg-item" data-tip="Final 主黑名单 (推荐) | 12M踩雷=17笔 | 年化超额=+2.22% | Sharpe=0.456 | 跌停顺延=114天"><title>Final 主黑名单 (推荐) | 12M踩雷=17笔 | 年化超额=+2.22% | Sharpe=0.456 | 跌停顺延=114天</title><rect x="682.8" y="226.4" width="56.0" height="15.6" rx="3" fill="#059669" opacity="0.9"/><text x="710.8" y="220.4" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">17 笔 (超额 +2.22%)</text><text x="710.8" y="259" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Final 主黑名单 (推荐)</text><text x="710.8" y="274" text-anchor="middle" font-size="10" fill="#64748b">Sharpe 0.456 · 跌停顺延 114天</text></g>
+</svg></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>868008.WI 对比方案</th>
+            <th class="num">年化收益</th>
+            <th class="num">年化超额</th>
+            <th class="num">Sharpe</th>
+            <th class="num">年换手</th>
+            <th class="num">12M ST 踩雷</th>
+            <th class="num">跌停顺延</th>
+            <th class="num">退市计提</th>
+          </tr>
+        </thead>
+        <tbody><tr><td><strong>原微盘基准组合 (Base_400)</strong></td><td class="num">15.00%</td><td class="num strong">+0.00%</td><td class="num">0.385</td><td class="num">415.1%</td><td class="num strong">124 笔</td><td class="num">287 天</td><td class="num">1 次</td></tr><tr><td><strong>等数量剔除最小市值 (纯规模对照)</strong></td><td class="num">15.04%</td><td class="num strong">+0.03%</td><td class="num">0.387</td><td class="num">531.3%</td><td class="num strong">182 笔</td><td class="num">357 天</td><td class="num">2 次</td></tr><tr><td><strong>剔除 ML Top-5% 并补足 400 只</strong></td><td class="num">16.87%</td><td class="num strong">+1.86%</td><td class="num">0.445</td><td class="num">443.2%</td><td class="num strong">44 笔</td><td class="num">183 天</td><td class="num">0 次</td></tr><tr class="row-hi"><td><strong>剔除主黑名单 Top5%|R1|R2|R4 (推荐)</strong></td><td class="num">17.23%</td><td class="num strong">+2.22%</td><td class="num">0.456</td><td class="num">466.6%</td><td class="num strong">17 笔</td><td class="num">114 天</td><td class="num">0 次</td></tr></tbody>
+      </table>
+    </div>
+    <h3 style="margin: 18px 0 8px; font-size: 14.5px;">极微盘 Base_200（最小 200 只等权）与 12m / 6m / 3m 窗口开关对比</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Base_200 方案与窗口开关（OOS 覆盖率 99.94%）</th>
+            <th class="num">年化收益</th>
+            <th class="num">相对 Base_200 超额</th>
+            <th class="num">Sharpe</th>
+            <th class="num">1M / 12M 踩雷</th>
+            <th class="num">跌停顺延</th>
+          </tr>
+        </thead>
+        <tbody><tr><td><strong>极微盘 Base_200 原基准（最小200只等权）</strong></td><td class="num">16.26%</td><td class="num strong">+0.00%</td><td class="num">0.398</td><td class="num">7 / 101 笔</td><td class="num">170 天</td></tr><tr><td><strong>12m 主黑名单（剔除并补足200只）</strong></td><td class="num">18.96%</td><td class="num strong">+2.70%</td><td class="num">0.481</td><td class="num">4 / 14 笔</td><td class="num">96 天</td></tr><tr><td><strong>12m 主黑名单（剔除不补足，月均149.5只）</strong></td><td class="num">19.25%</td><td class="num strong">+3.00%</td><td class="num">0.486</td><td class="num">0 / 9 笔</td><td class="num">65 天</td></tr><tr class="row-hi"><td><strong>6m 临爆点主力（prob≥5%，淡季少剔/旺季收紧）</strong></td><td class="num">21.26%</td><td class="num strong">+5.01%</td><td class="num">0.542</td><td class="num">0 / 57 笔</td><td class="num">80 天</td></tr><tr class="row-hi"><td><strong>3m 临爆点满仓（prob≥3%|硬规则，补足200只）</strong></td><td class="num">21.20%</td><td class="num strong">+4.94%</td><td class="num">0.539</td><td class="num">1 / 44 笔</td><td class="num">107 天</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. Positioning & Next Steps -->
+  <section id="sec-next" class="card">
+    <h2><span class="sec-num">4</span>风险归因边界与实盘落地建议</h2>
+    <p class="sec-desc">用机构标准的 Barra CNE6（17 风格因子）检验超额来源，明确模型能力圈与使用姿势，避免实盘误用。</p>
+    <div class="callout warn">
+      <strong>透明边界交代：</strong>
+      <strong>① 风格归因真相：</strong>12m 版扣除 Barra CNE6 风格暴露后纯 Alpha 为 <code>-0.70%/年 (p=0.665)</code>，超额主要来自避开高特质波动（<code>ResidualVolatility +2.39%/年</code>）；而收敛至 6m/3m 临爆点并结合年报季日历后，纯风格调整 Alpha 升至 <code>+2.27%~+3.85%/年</code>；
+      <strong>② 板块差异：</strong>财务基本面通道抓取效率极高（<code>77.27%</code>），但突发造假与科创/北证早期样本主要依托 <strong><code>R4</code> 立案调查红线</strong> 日频触发即时止损。
+    </div>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h3>组合接入与窗口选型推荐</h3>
+        <ul style="margin: 0; padding-left: 18px; color: #334155;">
+          <li><strong>月频微盘/中小盘首选 <code>--horizon 6m</code></strong>：<code>Base_200</code> 超额达 <code>+3.99%~+5.01%</code>，淡季误杀少、年报季自动收紧；</li>
+          <li><strong>长持底仓选 <code>12m</code> / 高频满仓选 <code>3m</code></strong>：并统一单独订阅 <code>is_div_warning == 1</code>（23 只），不与主黑名单混用。</li>
+        </ul>
+      </div>
+      <div class="mini-card">
+        <h3>工程化就绪与长效运维机制</h3>
+        <ul style="margin: 0; padding-left: 18px; color: #334155;">
+          <li><strong>独立工程闭环</strong>：仓库 <code>st_risk_final</code> 12 项核心单测全通过，配齐离线操作手册与逐日 Diff 审计日志；</li>
+          <li><strong>日常防漂移与迭代</strong>：每天监控与 5 指标简单底座的 Top-5% 重合度（绿灯 <code>&ge;45%</code>，当前 <code>60.7%</code>），每年 <strong>5 月</strong> 年报季后执行一次年度重训。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>项目：<code>st_risk_final</code> (20261201_st_risk_final_v1) · 汇报日期：2026-12-02 07:44</span>
+    <span>详尽技术与每日明细分册请参见：<code>st_risk_final_v1_operations_manual.html</code></span>
+  </footer>
+</main>
+
+<script>
+(function() {
+  const tip = document.getElementById("svg-tooltip");
+  document.querySelectorAll(".svg-item").forEach(function(el) {
+    el.addEventListener("mousemove", function(ev) {
+      const txt = el.getAttribute("data-tip");
+      if (!txt) return;
+      tip.textContent = txt;
+      tip.style.display = "block";
+      let x = ev.clientX + 14;
+      let y = ev.clientY + 14;
+      if (x + 360 > window.innerWidth) x = ev.clientX - 370;
+      if (y + 70 > window.innerHeight) y = ev.clientY - 60;
+      tip.style.left = Math.max(8, x) + "px";
+      tip.style.top = Math.max(8, y) + "px";
+    });
+    el.addEventListener("mouseleave", function() { tip.style.display = "none"; });
+  });
+})();
+</script>
+</body>
+</html>
