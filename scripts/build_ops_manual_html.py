@@ -578,6 +578,8 @@ def build_html() -> Path:
     # Load Base_200 & switchable 6m/3m summary metrics for Section 3 & Section 5
     b200_path = METRIC_DIR / "final_v1_base200_backtest.json"
     b200 = json.loads(b200_path.read_text(encoding="utf-8")) if b200_path.exists() else {}
+    bw_path = METRIC_DIR / "final_v1_base200_biweekly_backtest.json"
+    bw200 = json.loads(bw_path.read_text(encoding="utf-8")) if bw_path.exists() else {}
     exp_sh_path = METRIC_DIR / "exp_short_horizon_base200.json"
     exp_sh = json.loads(exp_sh_path.read_text(encoding="utf-8")) if exp_sh_path.exists() else {}
 
@@ -639,6 +641,27 @@ def build_html() -> Path:
                     f'<td class="num strong">{fmt_num(row["excess_ann_pct"], 2, "%", signed=True)}</td>'
                     f'<td class="num">{fmt_num(row["sharpe"], 3)}</td>'
                     f'<td class="num">{int(row["hit_1m_st_trades"])} / {int(row["hit_12m_st_trades"])}</td>'
+                    f'<td class="num">{int(row["sell_defer_days"])} 天</td>'
+                    f'<td class="num">{int(row["delist_writeoffs"])} 次</td>'
+                    f"</tr>"
+                )
+    if bw200:
+        for row in bw200.get("strategies", []):
+            if row["strategy"] in (
+                "Base_200_Biweekly",
+                "6m_BL_Hyst5_7_Refill200",
+                "12m_BL_Hyst5_3_NoRefill",
+                "12m_Pool200_Drop50_Hyst_Hold150",
+            ):
+                cls_bw = ' class="summary-row"' if row["strategy"] == "Base_200_Biweekly" else ' class="row-hi"'
+                b200_rows_html.append(
+                    f"<tr{cls_bw}>"
+                    f'<td><code>{esc(row["strategy"])}</code> (双周)</td>'
+                    f'<td class="num">{fmt_num(row["avg_holdings"], 1)}</td>'
+                    f'<td class="num">{fmt_num(row["ann_ret_pct"], 2, "%")}</td>'
+                    f'<td class="num strong">{fmt_num(row["excess_ann_pct"], 2, "%", signed=True)}</td>'
+                    f'<td class="num">{fmt_num(row["sharpe"], 3)}</td>'
+                    f'<td class="num">{int(row["hit_1p_biweekly_st"])} / {int(row["hit_12m_st_trades"])}</td>'
                     f'<td class="num">{int(row["sell_defer_days"])} 天</td>'
                     f'<td class="num">{int(row["delist_writeoffs"])} 次</td>'
                     f"</tr>"
@@ -1682,9 +1705,10 @@ python3 scripts/daily_score.py --incremental-ck --allow-ck-deriv --horizon 6m
 python3 scripts/train_and_eval.py --horizon 12m
 python3 scripts/train_and_eval.py --horizon 6m
 
-# 5. 重跑 868008.WI 与 Base_200 真实回测及对照检验
+# 5. 重跑 868008.WI 与 Base_200（月频/双周）真实回测及对照检验
 python3 scripts/backtest_868008.py
 python3 scripts/backtest_base200.py
+python3 scripts/backtest_base200_biweekly.py
 
 # 6. 重新生成本离线 HTML 操作与实证手册
 python3 scripts/build_ops_manual_html.py</div>

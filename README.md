@@ -42,6 +42,7 @@ st_risk_final/
 │   ├── daily_score.py                         # 秒级日度打分 CLI + 变动 Diff + 与精简版重合度监控
 │   ├── backtest_868008.py                     # 万得微盘 868008.WI T+1 VWAP 真实回测 + 对照检验 + Barra 归因
 │   ├── backtest_base200.py                    # 极微盘 Base_200（市值最小200，剔ST/<120天/北交/<500万）回测与对照
+│   ├── backtest_base200_biweekly.py           # 每10交易日双周换仓 Base_200 严格 PIT 回测（含滞回缓冲区）
 │   ├── exp_short_horizon_and_2020_base200.py  # 2020~2026 Base_200 复现与 3M/6M 临爆短窗对照实验
 │   ├── build_ops_manual_html.py               # 生成离线零外链 HTML 操作与实证手册
 │   └── build_exec_briefing_html.py            # 生成面向领导汇报的高管简报 HTML（可打印 PDF）
@@ -58,7 +59,8 @@ st_risk_final/
     └── metrics/
         ├── final_v1_oos_eval.json             # 12m OOS + Bootstrap + 校准（另有 final_6m_v1 / final_3m_v1）
         ├── final_v1_868008_backtest.json      # 868008.WI 真实回测 + RandomPersist + Barra 归因
-        ├── final_v1_base200_backtest.json     # Base_200 真实回测 + RandomPersist + Barra 归因
+        ├── final_v1_base200_backtest.json     # Base_200 月频真实回测 + RandomPersist + Barra 归因
+        ├── final_v1_base200_biweekly_backtest.json # Base_200 每10日双周换仓 + 滞回缓冲区回测
         └── exp_short_horizon_base200.json     # 2020~2026 Base_200 与 3M/6M 短窗对照结果
 ```
 
@@ -85,6 +87,7 @@ st_risk_final/
 - `Base_200`：年化 `16.26%`，夏普 `0.398`，回撤 `-48.05%`，12M 踩雷 `101` 笔，跌停顺延 `170` 天，退市 `1` 次
 - `Final_Drop_Blacklist_Refill200`（补足 200 只）：年化 **`18.96%`（+2.70%）**，夏普 `0.481`，12M 踩雷 **`14` 笔（↓86.1%）**，跌停顺延 `96` 天，退市 `0` 次（`RandomPersist p = 0.0050`）
 - `Final_Drop_Blacklist_NoRefill`（不补足，月均 `149.5` 只）：年化 **`19.25%`（+3.00%）**，夏普 **`0.486`**，1M 踩雷 **`0` 笔**、12M 踩雷 **`9` 笔（↓91.1%）**，跌停顺延 **`65` 天（↓61.8%）**，退市 `0` 次（`RandomPersist p = 0.0010`）
+- **双周换仓（每 10 交易日，61 期，含滞回缓冲区）**：`Base_200_Biweekly` 基准年化 `19.18%`（换手 `752.8%`）；`12m_Pool200_Drop50_Hyst_Hold150` 年化 **`23.07%`（+3.90%）**、夏普 **`0.583`**、即期踩雷 **`0` 笔**、换手较无滞回降 `56.1%`；`12m_BL_Hyst5_3_NoRefill` 年化 `21.95%`（`+2.77%`、0 退市、12M 雷 `9` 笔）；`6m_BL_Hyst5_7_Refill200` 满仓 200 只年化 `21.72%`（`+2.54%`、换手 `777.4%`）
 
 ---
 
@@ -93,7 +96,7 @@ st_risk_final/
 ```bash
 cd st_risk_final  # 进入项目根目录
 
-# 1. 运行全套单元测试（11 passed，含 12m/6m/3m 多窗口与兼容性校验）
+# 1. 运行全套单元测试（12 passed，含 12m/6m/3m 多窗口与 diff 表头校验）
 python3 -m pytest tests -v
 
 # 2. 日度全市场打分（支持 --horizon {12m|6m|3m} 独立开关）
@@ -112,8 +115,9 @@ python3 scripts/train_and_eval.py --horizon 3m
 # 5. 运行 868008.WI 真实回测与对照实验
 python3 scripts/backtest_868008.py
 
-# 5b. 运行极微盘 Base_200 回测与对照实验
+# 5b. 运行极微盘 Base_200 月频与双周（每10日）回测
 python3 scripts/backtest_base200.py
+python3 scripts/backtest_base200_biweekly.py
 
 # 6. 生成离线单文件 HTML 操作与实证手册
 python3 scripts/build_ops_manual_html.py

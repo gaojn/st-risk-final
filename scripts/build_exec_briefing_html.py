@@ -278,8 +278,10 @@ def build_briefing() -> Path:
         )
 
     b200_path = METRIC_DIR / "final_v1_base200_backtest.json"
+    bw_path = METRIC_DIR / "final_v1_base200_biweekly_backtest.json"
     exp_path = METRIC_DIR / "exp_short_horizon_base200.json"
     b200 = json.loads(b200_path.read_text(encoding="utf-8")) if b200_path.exists() else {}
+    bw200 = json.loads(bw_path.read_text(encoding="utf-8")) if bw_path.exists() else {}
     exp_sh = json.loads(exp_path.read_text(encoding="utf-8")) if exp_path.exists() else {}
     bt200_rows = []
     if b200:
@@ -312,6 +314,24 @@ def build_briefing() -> Path:
                     f'<td class="num strong">{fmt_num(s["excess_ann_pct"], 2, "%", signed=True)}</td>'
                     f'<td class="num">{fmt_num(s["sharpe"], 3)}</td>'
                     f'<td class="num">{int(s["hit_1m_st_trades"])} / {int(s["hit_12m_st_trades"])} 笔</td>'
+                    f'<td class="num">{int(s["sell_defer_days"])} 天</td></tr>'
+                )
+    if bw200:
+        bw_map = {s["strategy"]: s for s in bw200.get("strategies", [])}
+        for k, cname in (
+            ("Base_200_Biweekly", "双周基准 Base_200_Biweekly（每10日换仓）"),
+            ("12m_Pool200_Drop50_Hyst_Hold150", "双周最优：12m 池内踢50+滞回（固定150只）"),
+            ("6m_BL_Hyst5_7_Refill200", "双周满仓：6m 黑名单+5%/7%滞回补足200只"),
+        ):
+            if k in bw_map:
+                s = bw_map[k]
+                cls_bw = "" if k == "Base_200_Biweekly" else ' class="row-hi"'
+                bt200_rows.append(
+                    f"<tr{cls_bw}><td><strong>{esc(cname)}</strong></td>"
+                    f'<td class="num">{fmt_num(s["ann_ret_pct"], 2, "%")}</td>'
+                    f'<td class="num strong">{fmt_num(s["excess_ann_pct"], 2, "%", signed=True)}</td>'
+                    f'<td class="num">{fmt_num(s["sharpe"], 3)}</td>'
+                    f'<td class="num">{int(s["hit_1p_biweekly_st"])} / {int(s["hit_12m_st_trades"])} 笔</td>'
                     f'<td class="num">{int(s["sell_defer_days"])} 天</td></tr>'
                 )
 
